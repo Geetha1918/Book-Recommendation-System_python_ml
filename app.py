@@ -50,7 +50,7 @@ elif page == "Customer segments":
 
 elif page == "Recommendations":
     st.subheader("Find your next book")
-    st.write("Search by a book title, author, or genre. Choose one result to receive content-based recommendations.")
+    st.write("Search by a book title, author, or genre. Choose one result to receive 10 KNN-based recommendations.")
     query = st.text_input("Search the catalogue", placeholder="Try: Harry Potter, Orwell, or mystery")
     if query.strip():
         matches = search_books(conn, query)

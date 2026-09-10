@@ -7,10 +7,10 @@ It upgrades the original book recommendation project into a SQL-first analytics 
 ## Why this project is different
 
 - **Business outcome, not just a chart:** recommends whether to pause, redesign, or keep a campaign based on contribution margin.
-- **SQL at realistic scale:** deterministic demo warehouse with 30,000 orders, 2,500 customers, a catalogue, and campaign-cost data.
+- **SQL at realistic scale:** deterministic demo warehouse with 30,000 orders, 2,500 customers, the full 11K+ book catalogue, and campaign-cost data.
 - **Query-performance story:** Query Lab contrasts a correlated-subquery baseline with a pre-aggregation approach and shows its `EXPLAIN` plan.
-- **ML used where it helps:** TF-IDF content similarity plus a customer purchase-genre signal creates repeat-purchase recommendations.
-- **Search-to-recommend flow:** readers can search by title, author, or genre, select a book, and receive content-similar suggestions.
+- **ML used where it helps:** TF-IDF features and K-Nearest Neighbors create repeat-purchase recommendations.
+- **Search-to-recommend flow:** readers can search by title, author, or genre, select a book, and receive 10 KNN-based suggestions.
 - **Hosted-app ready:** Streamlit, DuckDB, and no secrets required for the demo.
 
 ## Architecture
