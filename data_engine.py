@@ -36,6 +36,24 @@ def get_recommendations(conn, customer_id):
     matrix = TfidfVectorizer(stop_words="english").fit_transform((books.title + " " + books.author + " " + books.genre).fillna(""))
     books["recommendation_score"] = cosine_similarity(matrix).mean(axis=0) + books.genre.isin(bought).astype(int)*.35 + books.rating/20
     return books.sort_values("recommendation_score", ascending=False).head(8)[["title","author","genre","rating","recommendation_score"]].round(3)
+def search_books(conn, query):
+    """Return title, author, and genre matches without constructing SQL from user input."""
+    term = f"%{query.strip().lower()}%"
+    return conn.execute("""
+        SELECT book_id, title, author, genre, rating FROM dim_books
+        WHERE lower(title) LIKE ? OR lower(author) LIKE ? OR lower(genre) LIKE ?
+        ORDER BY rating DESC, title LIMIT 25
+    """, [term, term, term]).df()
+def get_search_recommendations(conn, book_id):
+    """Recommend similar books to the selected search result using TF-IDF cosine similarity."""
+    books = conn.execute("SELECT book_id, title, author, genre, rating FROM dim_books").df()
+    corpus = (books.title + " " + books.author + " " + books.genre).fillna("")
+    matrix = TfidfVectorizer(stop_words="english").fit_transform(corpus)
+    selected_index = books.index[books.book_id == book_id]
+    if selected_index.empty: return pd.DataFrame(columns=["title", "author", "genre", "rating", "similarity"])
+    scores = cosine_similarity(matrix[selected_index[0]], matrix).flatten()
+    results = books.assign(similarity=scores).query("book_id != @book_id").sort_values(["similarity", "rating"], ascending=False).head(8)
+    return results[["title", "author", "genre", "rating", "similarity"]].round(3)
 def get_query_plan(conn, optimized=False):
     sql = """WITH customer_spend AS (SELECT customer_id, SUM(net_revenue) AS spend FROM fact_orders GROUP BY customer_id) SELECT c.customer_id, s.spend FROM dim_customers c JOIN customer_spend s USING(customer_id) WHERE s.spend > 100""" if optimized else """SELECT c.customer_id, (SELECT SUM(o.net_revenue) FROM fact_orders o WHERE o.customer_id=c.customer_id) AS spend FROM dim_customers c WHERE (SELECT SUM(o.net_revenue) FROM fact_orders o WHERE o.customer_id=c.customer_id) > 100"""
     return sql, conn.execute("EXPLAIN " + sql).fetchone()[1]

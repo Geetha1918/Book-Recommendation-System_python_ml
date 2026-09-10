@@ -1,7 +1,7 @@
 """BookPulse: a SQL-first reader-commerce analytics and recommendation app."""
 from pathlib import Path
 import streamlit as st
-from data_engine import build_warehouse, get_kpis, get_campaigns, get_segments, get_recommendations, get_query_plan
+from data_engine import build_warehouse, get_kpis, get_campaigns, get_segments, get_recommendations, get_search_recommendations, search_books, get_query_plan
 
 st.set_page_config(page_title="BookPulse | Retail Intelligence", page_icon="📚", layout="wide")
 ROOT = Path(__file__).parent
@@ -49,10 +49,24 @@ elif page == "Customer segments":
     st.caption("RFM = recency, frequency, monetary value. The actions are intentionally human-readable, not just model labels.")
 
 elif page == "Recommendations":
-    st.subheader("Hybrid recommendation engine")
-    st.write("Content similarity is combined with a customer’s prior genre purchases. This preserves the original ML project while connecting it to a business use case: increasing repeat purchase.")
-    customers = conn.execute("SELECT customer_id FROM dim_customers ORDER BY customer_id LIMIT 200").df()["customer_id"].tolist()
-    st.dataframe(get_recommendations(conn, st.selectbox("Demo customer", customers)), use_container_width=True, hide_index=True)
+    st.subheader("Find your next book")
+    st.write("Search by a book title, author, or genre. Choose one result to receive content-based recommendations.")
+    query = st.text_input("Search the catalogue", placeholder="Try: Harry Potter, Orwell, or mystery")
+    if query.strip():
+        matches = search_books(conn, query)
+        if matches.empty:
+            st.warning("No matches found. Try a shorter title, author name, or genre.")
+        else:
+            labels = (matches["title"] + " — " + matches["author"] + " (" + matches["genre"] + ")").tolist()
+            chosen_label = st.selectbox("Select a book", labels)
+            selected_book_id = int(matches.iloc[labels.index(chosen_label)]["book_id"])
+            st.subheader("Because you searched for this")
+            st.dataframe(get_search_recommendations(conn, selected_book_id), use_container_width=True, hide_index=True)
+    else:
+        st.info("Enter a search to get personal recommendations. The customer-based demo remains below for analyst use.")
+    with st.expander("Analyst demo: recommendations for an existing customer"):
+        customers = conn.execute("SELECT customer_id FROM dim_customers ORDER BY customer_id LIMIT 200").df()["customer_id"].tolist()
+        st.dataframe(get_recommendations(conn, st.selectbox("Demo customer", customers)), use_container_width=True, hide_index=True)
 
 else:
     st.subheader("Query performance lab")

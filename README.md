@@ -10,6 +10,7 @@ It upgrades the original book recommendation project into a SQL-first analytics 
 - **SQL at realistic scale:** deterministic demo warehouse with 30,000 orders, 2,500 customers, a catalogue, and campaign-cost data.
 - **Query-performance story:** Query Lab contrasts a correlated-subquery baseline with a pre-aggregation approach and shows its `EXPLAIN` plan.
 - **ML used where it helps:** TF-IDF content similarity plus a customer purchase-genre signal creates repeat-purchase recommendations.
+- **Search-to-recommend flow:** readers can search by title, author, or genre, select a book, and receive content-similar suggestions.
 - **Hosted-app ready:** Streamlit, DuckDB, and no secrets required for the demo.
 
 ## Architecture
