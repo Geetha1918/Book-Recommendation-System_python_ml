@@ -1,158 +1,48 @@
-📚 Folio – Book Recommendation System
+# BookPulse — Reader-Commerce Intelligence
 
-Overview
-Folio is a Machine Learning-based Book Recommendation System designed to help users discover books that match their interests and reading preferences. The system analyzes book attributes such as ratings, language, author information, and other features to generate personalized recommendations.
-The project includes data preprocessing, exploratory data analysis (EDA), feature engineering, and a recommendation engine built using K-Nearest Neighbors (KNN). An interactive web interface was developed using Streamlit to provide a user-friendly experience. :contentReference[oaicite:0]{index=0}
+**BookPulse answers a problem revenue dashboards routinely miss:** which marketing campaigns create orders but destroy contribution margin?
 
-Features
+It upgrades the original book recommendation project into a SQL-first analytics application. The app creates a reproducible reader-commerce warehouse from the book catalogue, investigates promotion profitability, segments customers, and generates hybrid book recommendations that can support repeat purchases.
 
-- Personalized book recommendations
-- Genre-based book discovery
-- AI-powered recommendation suggestions
-- Interactive Streamlit web application
-- Data visualization and exploratory analysis
-- Filtering based on ratings and genres
-- Random book discovery option
-- Top-rated books recommendation
+## Why this project is different
 
----
+- **Business outcome, not just a chart:** recommends whether to pause, redesign, or keep a campaign based on contribution margin.
+- **SQL at realistic scale:** deterministic demo warehouse with 30,000 orders, 2,500 customers, a catalogue, and campaign-cost data.
+- **Query-performance story:** Query Lab contrasts a correlated-subquery baseline with a pre-aggregation approach and shows its `EXPLAIN` plan.
+- **ML used where it helps:** TF-IDF content similarity plus a customer purchase-genre signal creates repeat-purchase recommendations.
+- **Hosted-app ready:** Streamlit, DuckDB, and no secrets required for the demo.
 
-Dataset
+## Architecture
 
-The dataset contains:
+`books.csv → dim_books`  
+`synthetic deterministic orders → fact_orders`  
+`dim_customers + dim_campaigns + fact_orders → SQL metrics → Streamlit decisions`
 
-- 11,123 books
-- 12 features
-- Book title
-- Authors
-- Average rating
-- Language code
-- Number of pages
-- Ratings count
-- Text reviews count
-- Publisher information
-
-The data was cleaned, validated, and preprocessed before model training. :contentReference[oaicite:1]{index=1}
-
----
-
-Technologies Used
-
-Programming Language
-- Python
-
-Libraries
-- Pandas
-- NumPy
-- Scikit-learn
-- Matplotlib
-- Seaborn
-- Streamlit
-
-Machine Learning
-- K-Nearest Neighbors (KNN)
-
-Data Preprocessing
-
-The following preprocessing techniques were applied:
-
-- Missing value handling
-- Duplicate record removal
-- Feature engineering
-- One-Hot Encoding
-- Min-Max Scaling
-- Similarity matrix generation
-
-These steps improved recommendation quality and model performance. :contentReference[oaicite:2]{index=2}
-
-Exploratory Data Analysis (EDA)
-
-The project includes:
-
-- Correlation Heatmaps
-- Rating Distribution Analysis
-- Top Authors Analysis
-- Most Occurring Books
-- Language-wise Rating Analysis
-- Ratings vs Reviews Analysis
-
-EDA helped identify important patterns influencing recommendation quality. :contentReference[oaicite:3]{index=3}
-
-Recommendation Methods
-
-Genre Match
-Recommends books from similar genres.
-
-Random Discovery
-Suggests random books for exploration.
-
-AI-Powered Recommendation
-Uses machine learning techniques to identify similar books based on features.
-
-Top Rated
-Displays highly rated books from the dataset.
-
----
-
-Project Structure
-
-Book-Recommendation-System/
-│
-├── app.py
-├── books.csv
-├── README.md
-├── requirements.txt
-├── screenshots/
-│
-└── notebooks/
-    └── Book Recommendation System.ipynb
-
-
-
-
-
-## How to Run
-
-### Install Dependencies
+## Run locally
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### Run Application
-
-```bash
 streamlit run app.py
 ```
 
-### Open Browser
+Push this repository to GitHub and deploy `app.py` with Streamlit Community Cloud. The database is created automatically on first run.
 
-```
-http://localhost:8501
-```
+## Interview walkthrough
 
----
+1. Ask: *which promotion looks successful by revenue but loses profit?*
+2. Explain that SQL joins net revenue, book unit cost, and campaign acquisition cost to calculate contribution margin.
+3. Open **Query lab**: repeated correlated aggregations can degrade at scale; aggregate once and join instead.
+4. Open **Customer segments** and explain its action-oriented RFM result.
+5. Explain that the recommender supports repeat purchase, not business decisions by itself.
 
-## Future Enhancements
+## Important data note
 
-- User login and authentication
-- Collaborative filtering
-- Deep learning recommendations
-- Goodreads/Amazon integration
-- Mobile application support
-- Real-time recommendation updates
+The supplied book catalogue is real project data. Customers, campaigns, costs, orders, and currency amounts are **synthetic, deterministic demonstration data**. Do not claim these as real company results.
 
----
+## Resume bullets (use only after deploying)
 
-## Author
-
-**Geetha Sri Gorrela**
-
-B.Tech – Computer Science and Engineering  
-Lovely Professional University
-
----
-
-## Project Outcome
-
-This project demonstrates the practical application of Machine Learning, Data Analysis, Feature Engineering, and Recommendation Systems in solving real-world personalization problems. It improves the book discovery process and enhances user experience through intelligent recommendations. :contentReference[oaicite:4]{index=4}
+- Built and deployed **BookPulse**, a SQL-first reader-commerce analytics application that models a 30K-order warehouse and identifies promotion profit leaks using contribution-margin analysis.
+- Designed customer RFM segmentation and hybrid TF-IDF recommendation workflows to translate purchase data into retention actions.
+- Diagnosed a correlated SQL aggregation pattern with `EXPLAIN` and implemented a pre-aggregation-and-join alternative for more scalable query execution.
