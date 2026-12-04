@@ -1,6 +1,6 @@
-# BookPulse — Reader-Commerce Intelligence
+# Folio - Boook Recommendation System
 
-**BookPulse answers a problem revenue dashboards routinely miss:** which marketing campaigns create orders but destroy contribution margin?
+**Folio  answers a problem revenue dashboards routinely miss:** which marketing campaigns create orders but destroy contribution margin?
 
 It upgrades the original book recommendation project into a SQL-first analytics application. The app creates a reproducible reader-commerce warehouse from the book catalogue, investigates promotion profitability, segments customers, and generates hybrid book recommendations that can support repeat purchases.
 
